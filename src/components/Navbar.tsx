@@ -1,71 +1,69 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
+  const [user, setUser] = useState<any>(null)
+  const router = useRouter()
+  const supabase = createClient()
 
   useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const isScrolled = window.scrollY > 20
-          if (isScrolled !== scrolled) {
-            setScrolled(isScrolled)
-          }
-          ticking = false
-        })
-        ticking = true
-      }
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      setUser(user)
     }
+    getUser()
 
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [scrolled])
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [supabase])
 
   return (
-    <div className="fixed left-1/2 -translate-x-1/2 top-4 z-50 w-full max-w-3xl px-4 flex justify-center pointer-events-none">
-      <div className="flex items-center gap-2 h-full justify-center pointer-events-auto">
-        <div className="flex justify-center items-center flex-shrink-0 h-full">
-          <div 
-            className={`
-              relative drop-shadow-lg
-              ${scrolled ? 'scale-110' : 'scale-100'}
-            `}
-            style={{
-              width: '36px',
-              height: '36px',
-              transition: 'transform 700ms ease-out',
-              willChange: 'transform'
-            }}
-          >
+    <nav className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <Link href="/" className="text-xl font-bold text-foreground">
+            TeenyLink
+          </Link>
+          <div className="flex items-center gap-6">
+            <Link
+              href="#features"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:block"
+            >
+              Features
+            </Link>
+            {user ? (
+              <Link
+                href="/dashboard"
+                className="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-secondary/90 transition-colors text-sm font-medium"
+              >
+                Go to Dashboard →
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/auth/login"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/auth/signup"
+                  className="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-secondary/90 transition-colors text-sm font-medium"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
         </div>
-        <span 
-          className={`
-            text-lg font-medium overflow-hidden whitespace-nowrap transition-all duration-700 ease-out drop-shadow-lg
-            ${scrolled ? 'max-w-0 opacity-0 ml-0' : 'max-w-[200px] opacity-100 ml-1'}
-          `}
-          style={{
-            transitionProperty: 'max-width, opacity, margin',
-            willChange: 'max-width, opacity, margin-left'
-          }}
-        >
-        </span>
       </div>
-    </div>
+    </nav>
   )
 }
-
-function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link 
-      href={href} 
-      className="text-gray-400 hover:text-[#00ff66] text-sm font-medium transition-colors"
-    >
-      {children}
-    </Link>
-  )
-} 

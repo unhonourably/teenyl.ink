@@ -8,30 +8,30 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic':
-          'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+      colors: {
+        primary: '#000000',
+        secondary: '#8B5CF6',
+        background: '#000000',
+        foreground: '#FFFFFF',
+        muted: '#0F0F0F',
+        'muted-foreground': '#9CA3AF',
+        border: '#1F1F1F',
+        accent: '#8B5CF6',
       },
       animation: {
-        'hero-fade-in': 'fadeIn 1s ease-in-out forwards',
-        'delayed-spin': 'delayedSpin 20s ease-in-out 2s forwards',
-        'spin-slow': 'spin 20s linear infinite',
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'fade-in': 'fadeIn 0.5s ease-out forwards',
+        'slide-up': 'slideUp 0.6s ease-out forwards',
       },
       keyframes: {
         fadeIn: {
-          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        slideUp: {
+          '0%': { opacity: '0', transform: 'translateY(20px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        delayedSpin: {
-          '0%': { transform: 'rotate(0deg)' },
-          '100%': { transform: 'rotate(360deg)' },
-        },
       },
-      colors: {
-        primary: '#00ff66',
-      }
     },
   },
   plugins: [],
